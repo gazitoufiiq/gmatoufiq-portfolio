@@ -556,7 +556,8 @@
       </div>
       <form id="terminal-form" class="px-4 py-3 border-t border-white/10 bg-black/60 flex items-center gap-2">
         <span class="font-mono-code text-xs text-red-400">$</span>
-        <input id="terminal-input" type="text" autocomplete="off" placeholder="whoami | uap | skills | work | clear" class="flex-1 bg-transparent font-mono-code text-xs text-white focus:outline-none placeholder:text-zinc-400" />
+        <input id="terminal-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="Terminal command input" placeholder="whoami | uap | skills | work | contact | clear" class="flex-1 min-w-0 bg-transparent font-mono-code text-base sm:text-xs text-white focus:outline-none placeholder:text-zinc-400" />
+        <button type="submit" aria-label="Run command" class="px-3 py-1.5 rounded-full bg-white text-black font-mono-code text-[10px] uppercase tracking-wider font-semibold hover:bg-rose-200 transition shrink-0">Run ↵</button>
       </form>
     </div>
   </div>
@@ -985,15 +986,15 @@
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); backdrop.classList.contains('hidden') ? openTerm() : closeTerm(); }
         else if (e.key === 'Escape') closeTerm();
       });
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const raw = input.value.trim(); if (!raw) return;
-        const cmd = raw.toLowerCase();
+      function runCommand(raw) {
+        const clean = (raw || '').trim();
+        if (!clean) return;
+        const cmd = clean.toLowerCase();
         if (cmd === 'clear') { output.innerHTML = ''; input.value = ''; return; }
         const cmdRow = document.createElement('div');
         const cmdSpan = document.createElement('span');
         cmdSpan.className = 'text-red-400';
-        cmdSpan.textContent = `$ ${raw}`;
+        cmdSpan.textContent = `$ ${clean}`;
         cmdRow.appendChild(cmdSpan);
         const resRow = document.createElement('div');
         resRow.className = 'text-zinc-200 pl-3';
@@ -1001,7 +1002,12 @@
         output.append(cmdRow, resRow);
         output.scrollTop = output.scrollHeight;
         input.value = '';
+      }
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runCommand(input.value);
       });
+
     })();
 
     // 7. Magnetic Cursor (Desktop only)
